@@ -1,0 +1,1 @@
+//pc-win.glsi.lan/Direction /mnt/direction cifs  credentials=/root/.smbcredentials-smarttech,vers=3.1.1,seal,sec=ntlmssp,_netdev,nofail,x-systemd.automount 0 0
