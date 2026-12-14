@@ -9,3 +9,12 @@ passwd
 *.pcap
 *.log
 .env
+
+# Python
+__pycache__/
+*.pyc
+
+# Sauvegardes temporaires
+*.bak
+*.bak-*
+*.save
