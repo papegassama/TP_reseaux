@@ -1,0 +1,15 @@
+[Unit]
+Description=Session TigerVNC de falla (affichage :3, local uniquement)
+After=network.target
+
+[Service]
+Type=forking
+User=falla
+Group=falla
+WorkingDirectory=/home/falla
+ExecStartPre=-/usr/bin/vncserver -kill :3
+ExecStart=/usr/bin/vncserver :3 -localhost yes -geometry 1280x720 -depth 24
+ExecStop=/usr/bin/vncserver -kill :3
+
+[Install]
+WantedBy=multi-user.target

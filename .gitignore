@@ -1,0 +1,11 @@
+# Secrets : ne jamais versionner
+*.smbcreds
+.smbcreds*
+id_ed25519*
+id_rsa*
+*.key
+*.pem
+passwd
+*.pcap
+*.log
+.env
