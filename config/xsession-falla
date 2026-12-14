@@ -1,0 +1,6 @@
+unset WAYLAND_DISPLAY
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+export XDG_SESSION_TYPE=x11
+export GDK_BACKEND=x11
+exec startxfce4
