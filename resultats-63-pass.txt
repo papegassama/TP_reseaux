@@ -1,0 +1,99 @@
+====================================
+       TESTS SMARTTECH
+====================================
+
+=== SYNCHRONISATION YAML ===
+[PASS] Synchronisation matrice YAML
+
+=== TESTS RESEAU ===
+[PASS] Adresse IP DHCP
+[PASS] DNS et domaine DHCP
+
+=== TESTS DNS ===
+[PASS] DNS srv.glsi.lan
+[PASS] DNS pc-win.glsi.lan
+[PASS] DNS cli-linux.glsi.lan
+[PASS] DNS bureau.glsi.lan
+[PASS] DNS fichiers.glsi.lan
+
+=== TEST SSH ===
+[PASS] Connexion SSH par cle
+
+=== TESTS DES PORTS ===
+[PASS] Port SSH (22)
+[PASS] Port DNS TCP (53)
+[PASS] Port SMB Kratos (445)
+[PASS] Port RDP (3389)
+[PASS] Port noVNC (6080)
+[PASS] Port SMB Windows (445)
+
+=== TESTS SAMBA : LECTURE ===
+[PASS] Lecture bouki/projets
+[PASS] Lecture toto/projets
+[PASS] Lecture dg/projets
+[PASS] Lecture amadou/projets
+[PASS] Lecture dg/direction
+
+=== TESTS SAMBA : ECRITURE ===
+[PASS] Ecriture bouki/projets
+[PASS] Ecriture toto/projets
+[PASS] Ecriture dg/projets
+[PASS] Ecriture amadou/projets
+[PASS] Ecriture dg/direction
+
+=== TESTS SAMBA : ACCES INTERDITS ===
+[PASS] Refus bouki/direction
+[PASS] Refus toto/direction
+[PASS] Refus amadou/direction
+
+=== TESTS ACCES INVITES ===
+[PASS] Invite refuse sur projets
+[PASS] Invite refuse sur direction
+
+=== TESTS SAMBA : HOMES ===
+[PASS] Home personnel bouki
+[PASS] Isolation bouki vers toto
+[PASS] Isolation bouki vers dg
+[PASS] Isolation bouki vers amadou
+[PASS] Home personnel toto
+[PASS] Isolation toto vers bouki
+[PASS] Isolation toto vers dg
+[PASS] Isolation toto vers amadou
+[PASS] Home personnel dg
+[PASS] Isolation dg vers bouki
+[PASS] Isolation dg vers toto
+[PASS] Isolation dg vers amadou
+[PASS] Home personnel amadou
+[PASS] Isolation amadou vers bouki
+[PASS] Isolation amadou vers toto
+[PASS] Isolation amadou vers dg
+
+=== TESTS HOMES : ECRITURE ===
+[PASS] Ecriture home bouki
+[PASS] Nettoyage home bouki
+[PASS] Ecriture home toto
+[PASS] Nettoyage home toto
+[PASS] Ecriture home dg
+[PASS] Nettoyage home dg
+[PASS] Ecriture home amadou
+[PASS] Nettoyage home amadou
+
+=== TEST CHIFFREMENT SMB3 ===
+[PASS] Chiffrement SMB3 Direction
+
+=== TESTS DNS INVERSES ===
+[PASS] DNS inverse 192.168.56.10
+[PASS] DNS inverse 192.168.56.1
+[PASS] DNS inverse 192.168.56.50
+
+=== TEST DU BAIL DHCP KEA ===
+[PASS] Attribution IPv4 automatique
+[PASS] DHCP dhcp_server_identifier
+[PASS] DHCP ip_address
+[PASS] DHCP domain_name_servers
+[PASS] DHCP domain_name
+
+====================================
+PASS : 63
+FAIL : 0
+====================================
