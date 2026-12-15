@@ -173,6 +173,82 @@ def creer_comptes_samba(utilisateurs):
 
         print(f"[OK] Compte Samba {nom} créé")
 
+
+def synchroniser_samba(partages):
+    import re
+
+    smb_conf = Path("/etc/samba/smb.conf")
+    original = smb_conf.read_text()
+    contenu = original
+
+    for partage in partages:
+        nom = partage["nom"]
+
+        if nom == "homes":
+            continue
+
+        acces = partage.get("acces", [])
+
+        autorises = [
+            a["utilisateur"] for a in acces
+        ]
+
+        ecriture = [
+            a["utilisateur"]
+            for a in acces
+            if a["droit"] == "rw"
+        ]
+
+        motif = (
+            r"(?ims)^\\[" + re.escape(nom)
+            + r"\\]\\s*.*?(?=^\\[|\\Z)"
+        )
+
+        correspondance = re.search(motif, contenu)
+
+        if not correspondance:
+            raise ValueError(
+                f"Section Samba introuvable : {nom}"
+            )
+
+        section = correspondance.group(0)
+
+        section = re.sub(
+            r"(?im)^\\s*valid users\\s*=.*$",
+            "    valid users = " + " ".join(autorises),
+            section
+        )
+
+        section = re.sub(
+            r"(?im)^\\s*write list\\s*=.*$",
+            "    write list = " + " ".join(ecriture),
+            section
+        )
+
+        contenu = (
+            contenu[:correspondance.start()]
+            + section
+            + contenu[correspondance.end():]
+        )
+
+    if contenu != original:
+        smb_conf.write_text(contenu)
+
+        subprocess.run(
+            ["testparm", "-s"],
+            check=True,
+            stdout=subprocess.DEVNULL
+        )
+
+        subprocess.run(
+            ["systemctl", "reload", "smbd"],
+            check=True
+        )
+
+        print("[OK] Samba synchronise depuis le YAML")
+    else:
+        print("[OK] Samba deja conforme au YAML")
+
 def main():
 
     if os.geteuid() != 0:
