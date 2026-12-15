@@ -1,45 +1,39 @@
-#SMARTECH - Matrice des droits
-#Domaine : glsi.lan
-
 domaine: glsi.lan
-
 groupes:
+- glsi
+- direction
+utilisateurs:
+- nom: bouki
+  groupes:
+  - glsi
+- nom: toto
+  groupes:
+  - glsi
+- nom: dg
+  groupes:
   - glsi
   - direction
-
-
-utilisateurs:
-  - nom: bouki
-    groupes:
-      - glsi
-
-  - nom: toto
-    groupes:
-      - glsi
-
-  - nom: dg
-    groupes:
-      - glsi
-      - direction
-
+- nom: amadou
+  groupes:
+  - glsi
 partages:
-  - nom: projets
-    chemin: /srv/samba/projets
-    chiffrement: false
-    acces:
-      - utilisateur: bouki
-        droit: rw
-      - utilisateur: toto
-        droit: r
-      - utilisateur: dg
-        droit: rw
-
-
-  - nom: direction
-    chemin: /srv/samba/direction
-    chiffrement: true
-    acces:
-      - utilisateur: dg
-        droit: rw
-  - nom: homes
-    chemin: .home
+- nom: projets
+  chemin: /srv/samba/projets
+  chiffrement: false
+  acces:
+  - utilisateur: bouki
+    droit: rw
+  - utilisateur: toto
+    droit: r
+  - utilisateur: dg
+    droit: rw
+  - utilisateur: amadou
+    droit: r
+- nom: direction
+  chemin: /srv/samba/direction
+  chiffrement: true
+  acces:
+  - utilisateur: dg
+    droit: rw
+- nom: homes
+  chemin: .home
