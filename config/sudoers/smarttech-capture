@@ -1,0 +1,1 @@
+falla ALL=(root) NOPASSWD: /usr/local/sbin/smarttech-capture.sh capture, /usr/local/sbin/smarttech-capture.sh analyse
