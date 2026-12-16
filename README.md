@@ -151,19 +151,7 @@ Le chiffrement SMB3 a été confirmé avec TShark :
 - Finaliser le test automatique du chiffrement SMB3.
 - Sécuriser l'accès web noVNC avec HTTPS/WSS.
 
-## 10. Démonstration
-
-La démonstration de 15 minutes présente :
-
-1. L'architecture réseau.
-2. Les services DHCP et DNS.
-3. SSH, RDP et noVNC.
-4. La matrice YAML et le provisionnement.
-5. Les droits Samba.
-6. Les tests automatisés.
-7. La preuve du chiffrement SMB3.
-
 ## Auteur
 
 Pape Souleye Gassama  
-L3 GLSI
+L3 GLSI C
