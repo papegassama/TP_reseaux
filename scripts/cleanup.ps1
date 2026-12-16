@@ -1,84 +1,70 @@
-# ==========================================================
-# SMARTTECH - Nettoyage de la configuration Windows
-# Auteur : Pape Souleye Gassama
-# ==========================================================
+﻿# SMARTTECH - Remise en etat partielle de Windows
+# Sans -Apply, aucune modification du partage, du DNS ou de SMB.
 
-$ErrorActionPreference = "Stop"
-
-$ShareName = "Direction"
-$Folder = "C:\SMARTTECH\Direction"
-$GroupName = "SMARTTECH_Direction"
-$UserName = "smarttech_smb"
-
-Write-Host ""
-Write-Host "=== NETTOYAGE SMARTTECH ===" -ForegroundColor Cyan
-
-# 1. Verifier les privileges administrateur
-
-$Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-$Principal = New-Object Security.Principal.WindowsPrincipal($Identity)
-
-if (-not $Principal.IsInRole(
-    [Security.Principal.WindowsBuiltInRole]::Administrator
-)) {
-    throw "Executez ce script en administrateur."
-}
-
-# 2. Supprimer uniquement le partage SMB du TP
-
-$Share = Get-SmbShare -Name $ShareName -ErrorAction SilentlyContinue
-
-if ($Share) {
-
-    if ($Share.Path -ne $Folder) {
-        throw "Le partage Direction pointe vers un autre dossier."
-    }
-
-    Remove-SmbShare -Name $ShareName -Force
-
-    Write-Host "[OK] Partage Direction supprime"
-}
-else {
-    Write-Host "[OK] Partage deja absent"
-}
-
-# 3. Restaurer les parametres SMB initiaux connus
-
-Set-SmbServerConfiguration `
-    -EnableSMB1Protocol $false `
-    -RequireSecuritySignature $false `
-    -Force | Out-Null
-
-Write-Host "[OK] Configuration SMB restauree"
-
-# 4. Supprimer les regles DNS NRPT du TP
-
-$Rules = @(
-    Get-DnsClientNrptRule |
-    Where-Object { $_.Comment -eq "TP SMARTTECH" }
+[CmdletBinding()]
+param(
+    [switch]$Apply,
+    [switch]$RestoreSmbSignature
 )
 
-foreach ($Rule in $Rules) {
+$ErrorActionPreference = 'Stop'
+$folder = 'C:\SMARTTECH\Direction'
+$namespaces = @('.glsi.lan', '.56.168.192.in-addr.arpa')
 
-    Remove-DnsClientNrptRule `
-        -Name $Rule.Name `
-        -Force
-
-    Write-Host "[OK] Regle NRPT supprimee"
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = [Security.Principal.WindowsPrincipal]::new($identity)
+if (-not $principal.IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator
+)) {
+    throw 'Ouvre PowerShell en administrateur.'
 }
 
-Clear-DnsClientCache
-
-# 5. Conserver les donnees
-
-if (Test-Path $Folder) {
-    Write-Host "[INFO] Dossier Direction conserve : $Folder"
+$shares = @(Get-SmbShare | Where-Object { $_.Name -eq 'Direction' })
+if ($shares.Count -gt 1 -or
+    ($shares.Count -eq 1 -and $shares[0].Path -ne $folder)) {
+    throw 'Partage Direction ambigu ou chemin inattendu. Aucun changement.'
 }
 
-# 6. Conserver les comptes pour eviter une suppression accidentelle
+$rules = @(Get-DnsClientNrptRule | Where-Object {
+    $ns = @($_.Namespace)
+    $_.Comment -eq 'TP SMARTTECH' -and
+    $ns.Count -gt 0 -and
+    @($ns | Where-Object { $_ -notin $namespaces }).Count -eq 0
+})
 
-Write-Host "[INFO] Compte $UserName conserve"
-Write-Host "[INFO] Groupe $GroupName conserve"
+if ($Apply) { Write-Host '=== APPLICATION ===' }
+else        { Write-Host '=== APERCU : aucun changement ===' }
 
-Write-Host ""
-Write-Host "=== NETTOYAGE TERMINE ===" -ForegroundColor Green
+if ($shares.Count -eq 1) {
+    Write-Host "Retirer le partage SMB Direction : $folder"
+} else {
+    Write-Host 'Partage SMB Direction deja absent.'
+}
+
+foreach ($rule in $rules) {
+    Write-Host "Retirer la regle NRPT : $($rule.Namespace -join ', ')"
+}
+if ($rules.Count -eq 0) { Write-Host 'Aucune regle NRPT ciblee trouvee.' }
+
+if ($RestoreSmbSignature) {
+    Write-Host 'Restaurer RequireSecuritySignature a False (serveur SMB entier).'
+} else {
+    Write-Host 'Configuration globale SMB conservee.'
+}
+Write-Host 'Dossier, fichiers, ACL NTFS, compte et groupe conserves.'
+
+if (-not $Apply) { return }
+
+if ($shares.Count -eq 1) {
+    Remove-SmbShare -Name 'Direction' -ScopeName $shares[0].ScopeName -Force
+}
+foreach ($rule in $rules) {
+    Remove-DnsClientNrptRule -Name $rule.Name -Force
+}
+if ($rules.Count -gt 0) { Clear-DnsClientCache }
+
+if ($RestoreSmbSignature) {
+    Set-SmbServerConfiguration -RequireSecuritySignature $false -Force
+}
+
+Write-Host '=== NETTOYAGE PARTIEL TERMINE ==='
